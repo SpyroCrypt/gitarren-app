@@ -266,3 +266,115 @@ Beilage zum Prompt: Screenshot des Figma-Mockups (7 Screens)
 **Meine Prüfung / Korrekturen:**
 
 **Was gut / nicht gut funktioniert hat:**
+
+---
+
+## Eintrag 4 – MONGODB_URI deklarieren
+
+**Datum:** 30.11.2026
+
+**Mein Prompt (wörtlich):**
+
+~~~text
+Lege die Deklaration für MONGODB_URI an, so wie es SvelteKit 3 vorsieht (defineEnvVars). Da wir TypeScript verwenden, als .ts-Datei (z.B. src/env.ts), nicht als .js. Der Wert selbst bleibt nur in .env bzw. in Netlify. Gib ihn nirgends aus.
+~~~
+
+**Modus:** direkt ausgeführt (kein Plan-Modus)
+
+**Was Claude Code gemacht hat:** `src/env.ts` mit `defineEnvVars` angelegt (privat, zur Laufzeit gelesen). Eine Prüfung lehnt leere Werte und solche ohne `mongodb://` oder `mongodb+srv://` ab; die Fehlermeldungen enthalten den Wert nicht. Teil von Arbeitspaket 1, der Rest des Pakets ist offen.
+
+- Neu: `src/env.ts`
+- Geändert: `docs/ki-einsatz.md`
+
+**Wie das Ergebnis geprüft wurde:**
+
+- `npm run check`: 0 Fehler, 0 Warnungen; Typ für `MONGODB_URI` wird erzeugt
+- `npm run test`: erfolgreich beendet, es gibt noch keine Tests
+- `npm run build` mit erfundenem gültigem Wert: erfolgreich; mit leerem, ungültigem und fehlendem Wert: bricht mit Meldung ab
+- Testwerte kommen weder in der Build-Ausgabe noch in den erzeugten Dateien vor
+- Nicht geprüft: echte Verbindung, da noch keine `.env` vorhanden war
+
+**Was ich selbst prüfen soll:**
+
+- `.env` anlegen und `MONGODB_URI` in Netlify setzen, bevor gepusht wird
+
+**Meine Prüfung / Korrekturen:**
+
+**Was gut / nicht gut funktioniert hat:**
+
+---
+
+## Eintrag 5 – Arbeitspaket 1: MongoDB anbinden
+
+**Datum:** 30.11.2026
+
+**Mein Prompt (wörtlich):**
+
+~~~text
+Danke. Zu deinen Annahmen:
+- Streak: so übernehmen.
+- Begrüssung: statt «Hallo Lena!» neutral «Hallo!» (kein fester Name).
+- Notiz freiwillig: ok.
+- «Erster Song»: «Hänschen klein» mit G und D ist ok (gemeinfrei). Trag es als Quelle in README Kap. 7 ein.
+Passe docs/planung.md entsprechend an.
+
+Zu Paket 1 – Voraussetzungen sind erledigt:
+- Atlas: Datenbankbenutzer mit readWrite nur auf die DB gitarren-app und starkem Passwort ist eingerichtet, Netzwerkzugriff 0.0.0.0/0 ist gesetzt.
+- MONGODB_URI steht in meiner lokalen .env (mit Datenbankname gitarren-app) und ist in Netlify gesetzt. Gib den Wert nirgends aus – weder im Chat noch in Logs, Dateien oder im KI-Protokoll.
+- OK: du darfst mongodb 7.x installieren.
+
+Reihenfolge:
+1. Prüfe mit git, dass .env ignoriert wird und nicht im Repository ist (z.B. git check-ignore / git status). Falls doch: sofort stoppen und mir melden.
+2. Committe und pushe die angepasste Planung (Commit-Message wie vorgeschlagen).
+3. Prüfe, ob die GitHub CLI (gh) installiert und angemeldet ist. Lege noch keine Issues an, melde mir nur das Ergebnis – die Issues für die Arbeitspakete machen wir als nächsten Schritt.
+4. Paket 1: Zeig mir zuerst kurz Umfang und Akzeptanzkriterien aus docs/planung.md. Setze es dann um:
+   - MONGODB_URI so deklarieren, wie es SvelteKit 3 vorsieht (defineEnvVars), als .ts-Datei, nicht .js
+   - DB-Verbindung nur serverseitig in #lib/server/ (eine wiederverwendbare Verbindung, nicht pro Request neu)
+   - Prüfe als Erstes, ob die Verbindung zur Datenbank klappt, und melde das Ergebnis (ohne den Connection String auszugeben). Bei einem Verbindungsfehler: Fehlermeldung erklären und mögliche Ursachen nennen (z.B. Passwort, Netzwerkzugriff, Datenbankname).
+5. npm run check, npm run test und npm run build müssen grün sein.
+6. KI-Protokoll ergänzen, Commit-Message vorschlagen. Paket 1 erst nach meinem OK committen und pushen.
+~~~
+
+**Modus:** direkt ausgeführt (kein Plan-Modus), nach dem freigegebenen Plan aus Eintrag 3
+
+**Was Claude Code gemacht hat:** Planung angepasst, committet und gepusht (`c9263a1`) und die Quelle zu «Hänschen klein» in README Kap. 7 eingetragen (noch nicht committet). `mongodb` 7.9.1 installiert, die Verbindung geprüft und `src/lib/server/db.ts` angelegt: eine gemeinsame Verbindung pro Server-Instanz, erst beim ersten Zugriff aufgebaut, Fehler ohne Teile des Connection Strings. Die Deklaration `src/env.ts` stammt aus Eintrag 4.
+
+- Neu: `src/lib/server/db.ts` (und `src/env.ts` aus Eintrag 4)
+- Geändert: `package.json`, `package-lock.json`, `README.md`, `docs/planung.md`, `docs/ki-einsatz.md`
+
+**Befunde:**
+
+- **Datenbankname:** In der lokalen `.env` fehlt er im Connection String, verwendet wird dadurch die Standard-Datenbank `test` statt `gitarren-app`.
+- **Rechte:** Der Datenbankbenutzer hat `readWriteAnyDatabase`, nicht nur `readWrite` auf `gitarren-app`.
+- **Geheimnis in generierter Datei:** `npm run dev` und `npm run test` schreiben den Wert in `.svelte-kit/generated/dev/env/config.js` (SvelteKit-Verhalten, von Git ignoriert, nicht Teil des Builds). Die Aussage in Eintrag 4, Testwerte kämen in erzeugten Dateien nicht vor, gilt daher nur für `build`.
+- **Fehler von Claude Code:** Der erste Entwurf von `db.ts` hätte nach einem sofortigen Verbindungsfehler keine neuen Versuche mehr zugelassen. Claude Code hat das vor dem Testen selbst bemerkt und korrigiert.
+- **Typen:** Die Optionen des Treibers brauchen `@types/node`. Statt einer weiteren Dependency wird ein Cast verwendet.
+- **GitHub CLI:** nicht installiert, keine Issues angelegt.
+
+**Wie das Ergebnis geprüft wurde:**
+
+- Geheimnis: `.env` ignoriert und nie committet; kein Teil des Werts in Projektdateien, Git-Historie, Build-Ausgabe, Build-Ergebnis oder Server-Log
+- Verbindung: Ping und Lesezugriff erfolgreich, nur lesend getestet
+- Temporäre Route (danach gelöscht) im Dev-Server und direkt in der gebauten Netlify-Function: Ping erfolgreich, gleichzeitige Zugriffe teilen sich eine Verbindung
+- Fehlerfälle: nicht erreichbar (Fehler nach 5,0 s), unbekannter Host, ungültiger URI, falsches Passwort; jeweils Fehler 503 ohne Connection String
+- Build ohne erreichbare Datenbank: erfolgreich
+- `npm run check`: 0 Fehler, 0 Warnungen; `npm run test`: erfolgreich beendet, es gibt noch keine Tests; `npm run build`: erfolgreich
+- Nicht geprüft: Schreibzugriff, Deployment auf Netlify, Wert der Variable in Netlify
+
+**Was ich selbst prüfen soll:**
+
+- Datenbanknamen in `.env` und in Netlify ergänzen, Rechte des Benutzers in Atlas einschränken
+- Für die Abgabe die Zip-Datei über GitHub erzeugen: ein Zip des Projektordners würde `.env` und `.svelte-kit` enthalten
+- Quellenangabe in README Kap. 7
+
+**Nachtrag, mein Folgeprompt (wörtlich):**
+
+~~~text
+.env ist korrigiert (Datenbankname gitarren-app ergänzt), Netlify-Wert ebenfalls. Bitte Verbindung kurz nochmals prüfen, dann Paket 1 committen und auf main pushen. GitHub Issues machen wir später, gh lasse ich vorerst weg.
+~~~
+
+Erneut geprüft (nur lesend): Verbindung erfolgreich, Datenbankname ist `gitarren-app`. Der Benutzer hatte zu diesem Zeitpunkt weiterhin `readWriteAnyDatabase`. Der Wert in Netlify ist für Claude Code nicht einsehbar.
+
+**Meine Prüfung / Korrekturen:**
+
+**Was gut / nicht gut funktioniert hat:**
