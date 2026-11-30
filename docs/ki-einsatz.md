@@ -510,3 +510,48 @@ Geprüft: Verbindung erfolgreich, Datenbank `gitarren-app`, Rechte `readWrite` n
 **Meine Prüfung / Korrekturen:**
 
 **Was gut / nicht gut funktioniert hat:**
+
+---
+
+## Eintrag 9 – Arbeitspaket 5: Eintrag erfassen
+
+**Datum:** 30.11.2026
+
+**Mein Prompt (wörtlich):**
+
+~~~text
+beginn und du darfst
+~~~
+
+Antwort auf die Frage von Claude Code, ob es mit Paket 5 (feat: create journal entry) beginnen und dafür wieder Testeinträge anlegen und anhand ihrer IDs löschen darf.
+
+**Modus:** direkt ausgeführt (kein Plan-Modus), nach dem freigegebenen Plan aus Eintrag 3
+
+**Was Claude Code gemacht hat:** Formular für neue Einträge mit serverseitiger Prüfung, Speichern in MongoDB und einmaliger Erfolgsmeldung in der Liste umgesetzt. Formular und Speicherlogik sind so aufgeteilt, dass «Bearbeiten» (Paket 6) sie wiederverwenden kann. Die Sperre des Buttons beim Senden war erst für Paket 18 geplant und ist bereits enthalten.
+
+- Neu: `src/lib/server/flash.ts` und `.test.ts`, `src/lib/server/journal-form.ts`, `src/routes/tagebuch/neu/+page.server.ts`, Komponenten `JournalForm`, `FormField`, `StatusMessage`, `SubmitButton`
+- Geändert: `src/lib/server/journal.ts`, `src/routes/tagebuch/+page.server.ts` und `+page.svelte`, `src/routes/tagebuch/neu/+page.svelte`, `src/app.css`, `docs/ki-einsatz.md`
+
+**Fehler im ersten Entwurf von Claude Code, beim Testen gefunden und korrigiert:**
+
+- Zwei Klicks im selben Moment speicherten zwei Einträge, weil der Button erst nach dem nächsten Rendern gesperrt ist.
+- Bei einem Netzwerkausfall wäre die Fehlerseite erschienen und die Eingaben wären verloren gegangen.
+
+**Wie das Ergebnis geprüft wurde:**
+
+- `npm run check`: 0 Fehler, 0 Warnungen; `npm run test`: 136 Tests erfolgreich (8 neue zur Erfolgsmeldung); `npm run build`: erfolgreich
+- Edge (headless) mit lokalem Ersatzserver: Vorbelegung, alle Fehlermeldungen am Feld, Werte bleiben stehen, Schreibzugriff verweigert, Browser offline, Doppelklick, zweimal Enter, Sperre und Text des Buttons, Meldung nach Neuladen weg, keine Scrollleiste bei 320 und 360 px
+- Ohne JavaScript und mit manipulierten Anfragen (Datei statt Text, zusätzliche und fehlende Felder, JSON): nur gültige Einträge mit den vorgesehenen Feldern werden gespeichert
+- Gebaute Netlify-Function: Anfragen fremder Herkunft werden mit 403 abgewiesen (im Dev-Modus ist dieser Schutz von SvelteKit nicht aktiv), Cookie ist `HttpOnly`, `Secure`, `SameSite=Lax`
+- Atlas: über das Formular einen Testeintrag erfasst, in Liste und Datenbank geprüft, anhand der ID gelöscht; `journalEntries` war vorher und nachher leer
+- Screenshots (Formular, Fehler, Erfolg) von Claude Code angesehen
+- Nicht geprüft: Deployment auf Netlify, echtes Smartphone, andere Browser
+
+**Was ich selbst prüfen soll:**
+
+- Auf dem Smartphone einen Eintrag erfassen: Datumsauswahl, Zifferntastatur, Meldung
+- Texte der Meldungen, Feldbezeichnung «Dauer in Minuten» (im Mockup «Dauer» mit «10 Minuten» im Feld)
+
+**Meine Prüfung / Korrekturen:**
+
+**Was gut / nicht gut funktioniert hat:**

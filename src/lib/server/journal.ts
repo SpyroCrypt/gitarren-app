@@ -1,4 +1,4 @@
-import type { WithId } from 'mongodb';
+import type { OptionalId, WithId } from 'mongodb';
 import type { JournalEntry } from '#lib/journal.ts';
 import type { JournalEntryInput } from '#lib/journal-validation.ts';
 import { withDb } from '#lib/server/db.ts';
@@ -24,4 +24,18 @@ export async function listJournalEntries(): Promise<JournalEntry[]> {
 			.toArray()
 	);
 	return documents.map(toEntry);
+}
+
+/** Stores a new entry. The input must be validated. */
+export async function createJournalEntry(input: JournalEntryInput): Promise<void> {
+	const { date, durationMinutes, note } = input;
+	const now = new Date();
+	const document: OptionalId<JournalDocument> = {
+		date,
+		durationMinutes,
+		note,
+		createdAt: now,
+		updatedAt: now
+	};
+	await withDb((db) => db.collection(COLLECTION).insertOne(document));
 }

@@ -2,12 +2,17 @@
 	import EmptyState from '#lib/components/EmptyState.svelte';
 	import JournalEntryCard from '#lib/components/JournalEntryCard.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
+	import StatusMessage from '#lib/components/StatusMessage.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 </script>
 
 <PageHeader title="Tagebuch" />
+
+{#if data.flash}
+	<StatusMessage type="success" text={data.flash} />
+{/if}
 
 {#if data.entries.length === 0}
 	<EmptyState

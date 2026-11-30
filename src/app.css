@@ -5,6 +5,11 @@
 	--color-surface: #e6e6e6;
 	--color-accent: #f59b31;
 	--color-accent-soft: #e3b598;
+	--color-border: #767676;
+	--color-success: #14532d;
+	--color-success-soft: #dcfce7;
+	--color-error: #991b1b;
+	--color-error-soft: #fee2e2;
 	--radius: 0.75rem;
 	--page-width: 30rem;
 	--nav-height: 5rem;
