@@ -378,3 +378,43 @@ Erneut geprüft (nur lesend): Verbindung erfolgreich, Datenbankname ist `gitarre
 **Meine Prüfung / Korrekturen:**
 
 **Was gut / nicht gut funktioniert hat:**
+
+---
+
+## Eintrag 6 – Arbeitspaket 2: Layout und Navigation
+
+**Datum:** 30.11.2026
+
+**Mein Prompt (wörtlich):**
+
+~~~text
+ja
+~~~
+
+Antwort auf die Frage von Claude Code: «Als Nächstes käme Paket 2 (Layout, Navigation unten, Fehlerseite). Soll ich damit beginnen?»
+
+**Modus:** direkt ausgeführt (kein Plan-Modus), nach dem freigegebenen Plan aus Eintrag 3
+
+**Was Claude Code gemacht hat:** Layout mit fester Navigation unten, Seitentitel-Komponente mit optionalem «Zurück», deutsche Fehlerseite (404, 503, übrige) und vier Hauptseiten mit Platzhaltertext angelegt. Die Logik für den aktiven Navigationspunkt liegt mit Tests in `src/lib/navigation.ts` (im Plan nicht vorgesehen). Die Farben sind vorläufig, der Feinschliff folgt in Paket 19.
+
+- Neu: `src/app.css`, `src/lib/navigation.ts`, `src/lib/navigation.test.ts`, `src/lib/components/BottomNav.svelte`, `src/lib/components/PageHeader.svelte`, `src/routes/+error.svelte`, `+page.svelte` in `src/routes/lernpfad`, `akkorde` und `tagebuch`
+- Geändert: `src/app.html` (`lang="de"`), `src/routes/+layout.svelte`, `src/routes/+page.svelte`, `docs/ki-einsatz.md`
+
+**Wie das Ergebnis geprüft wurde:**
+
+- `npm run check`: 0 Fehler, 0 Warnungen; `npm run test`: 9 Tests erfolgreich; `npm run build`: erfolgreich
+- Edge (headless, gesteuert von Claude Code): alle vier Seiten über die Navigation erreicht, genau ein Punkt aktiv, kein Neuladen, keine Konsolenfehler
+- Fehlerseite: 404 auf unbekannter URL und Unterseite, 503 und 500 mit temporären Routen (danach gelöscht); Link zur Startseite funktioniert, interne Fehlertexte erscheinen nicht
+- Keine horizontale Scrollleiste bei 320, 360 und 1280 px; Navigationspunkte 84 × 44 px bei 360 px
+- Screenshots (mobil, Fehlerseite, Desktop) von Claude Code angesehen
+- Nicht geprüft: echtes Smartphone, andere Browser, Deployment auf Netlify
+
+**Was ich selbst prüfen soll:**
+
+- App auf dem Smartphone öffnen: Navigation gut erreichbar, Inhalt nicht verdeckt
+- Texte der Fehlerseite und Platzhalter
+- Vergleich mit dem Mockup (Aufbau, noch nicht die Farben)
+
+**Meine Prüfung / Korrekturen:**
+
+**Was gut / nicht gut funktioniert hat:**

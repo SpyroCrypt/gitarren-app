@@ -1,0 +1,25 @@
+/* Basic values derived from the mockup. Refined in work package 19. */
+:root {
+	--color-background: #ffffff;
+	--color-text: #1a1a1a;
+	--color-surface: #e6e6e6;
+	--color-accent-soft: #e3b598;
+	--radius: 0.75rem;
+	--page-width: 30rem;
+	--nav-height: 5rem;
+
+	font-family: system-ui, sans-serif;
+	line-height: 1.5;
+	color: var(--color-text);
+	background: var(--color-background);
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+}
