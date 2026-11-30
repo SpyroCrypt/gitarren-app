@@ -418,3 +418,49 @@ Antwort auf die Frage von Claude Code: «Als Nächstes käme Paket 2 (Layout, Na
 **Meine Prüfung / Korrekturen:**
 
 **Was gut / nicht gut funktioniert hat:**
+
+---
+
+## Eintrag 7 – Arbeitspaket 3: Validierung und Datumsfunktionen
+
+**Datum:** 30.11.2026
+
+**Mein Prompt (wörtlich):**
+
+~~~text
+beginn
+~~~
+
+Antwort auf die Frage von Claude Code: «Als Nächstes käme Paket 3 (feat: add journal validation and date helpers) […] Soll ich damit beginnen?»
+
+**Modus:** direkt ausgeführt (kein Plan-Modus), nach dem freigegebenen Plan aus Eintrag 3
+
+**Was Claude Code gemacht hat:** Datumsfunktionen («heute» in Zürich, Datum prüfen, Tage addieren, Anzeigeformat) und die Validierung des Tagebuch-Formulars als reine Funktionen mit Tests geschrieben. `--passWithNoTests` ist aus dem Script `test` entfernt. Über den Plan hinaus zeigt das Datumsformat das Jahr an, wenn es nicht das laufende ist.
+
+- Neu: `src/lib/dates.ts`, `src/lib/dates.test.ts`, `src/lib/journal-validation.ts`, `src/lib/journal-validation.test.ts`
+- Geändert: `package.json`, `AGENTS.md`, `docs/ki-einsatz.md`
+
+**Wie das Ergebnis geprüft wurde:**
+
+- `npm run check`: 0 Fehler, 0 Warnungen; `npm run test`: 118 Tests erfolgreich; `npm run build`: erfolgreich
+- Tests in vier System-Zeitzonen ausgeführt (UTC, Zürich, Los Angeles, Auckland): gleiches Ergebnis
+- Qualität der Tests: 43 Fehler absichtlich in den Code eingebaut, 41 wurden von den Tests erkannt. Die zwei übrigen ändern das Verhalten nicht (doppelt abgesicherte Datumsprüfung). Danach Originalcode wiederhergestellt
+- Ohne gefundene Tests schlägt der Testlauf jetzt fehl
+- Nicht geprüft: Zusammenspiel mit dem Formular (folgt in Paket 5)
+
+**Was ich selbst prüfen soll:**
+
+- Texte der Fehlermeldungen in `src/lib/journal-validation.ts`
+- Offene Fragen: Meldung bei negativer Dauer, frühestes erlaubtes Datum (beantwortet, siehe Nachtrag)
+
+**Nachtrag, mein Folgeprompt (wörtlich):**
+
+~~~text
+die zwei empfaehlungen uebernehmen
+~~~
+
+Claude Code hatte zwei Änderungen am freigegebenen Plan empfohlen, die ich übernommen habe: Eine negative Dauer ergibt die Meldung zum Bereich 1–300 statt «ganze Zahl», und ein Datum vor dem 01.01.2000 wird mit «Bitte prüfe das Jahr.» abgelehnt. Geändert: `src/lib/journal-validation.ts` und `.test.ts`, `docs/planung.md` (Kap. 4 und 7). Geprüft: `check` 0 Fehler, 128 Tests erfolgreich, Build erfolgreich; von 48 eingebauten Fehlern wurden 46 erkannt, die zwei übrigen ändern wie oben das Verhalten nicht.
+
+**Meine Prüfung / Korrekturen:**
+
+**Was gut / nicht gut funktioniert hat:**

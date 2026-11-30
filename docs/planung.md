@@ -116,9 +116,10 @@ Reine Funktion `validateJournalEntry(raw, today)` in `src/lib/journal-validation
 | Datum | Pflicht | «Bitte wähle ein Datum.» |
 | | gültiger Kalendertag (nicht 30.02.) | «Dieses Datum gibt es nicht.» |
 | | nicht in der Zukunft | «Das Datum darf nicht in der Zukunft liegen.» |
+| | nicht vor dem 01.01.2000 (Tippfehler wie Jahr 0026) | «Bitte prüfe das Jahr.» |
 | Dauer | Pflicht | «Bitte gib die Dauer in Minuten ein.» |
-| | nur Ziffern, ganze Zahl (`1.5`, `1e2`, `-3` ungültig) | «Die Dauer muss eine ganze Zahl sein.» |
-| | 1–300 | «Die Dauer muss zwischen 1 und 300 Minuten liegen.» |
+| | ganze Zahl (`1.5`, `1e2`, `+5` ungültig) | «Die Dauer muss eine ganze Zahl sein.» |
+| | 1–300, auch `-3` fällt darunter | «Die Dauer muss zwischen 1 und 300 Minuten liegen.» |
 | Notiz | freiwillig, Leerraum aussen entfernt, max. 500 (Zeilenumbruch zählt als 1) | «Die Notiz darf höchstens 500 Zeichen lang sein.» |
 
 **Anzeige:** `fail(400)` mit Fehlern und eingegebenen Werten, nichts geht verloren. Meldung unter dem Feld (`aria-invalid`, `aria-describedby`), Sammelhinweis oben, Fokus auf das erste fehlerhafte Feld. `novalidate`, damit überall die gleichen deutschen Texte erscheinen. Bei DB-Fehlern `fail(503)`, die Eingaben bleiben stehen. Das Formular ist mit heutigem Datum vorbelegt.
@@ -259,7 +260,7 @@ Jedes Paket = ein GitHub Issue und ein Commit. Für jedes gilt zusätzlich: `npm
 
 | Modul | Funktion | Randfälle |
 |---|---|---|
-| `journal-validation.ts` | `validateJournalEntry` | leer, nur Leerzeichen, 0/1/300/301, `1.5`, `1e2`, `-3`, 29.02. im Schalt- und Normaljahr, 30.02., heute/morgen, 500/501 Zeichen, CRLF |
+| `journal-validation.ts` | `validateJournalEntry` | leer, nur Leerzeichen, 0/1/300/301, `1.5`, `1e2`, `-3`, 29.02. im Schalt- und Normaljahr, 30.02., heute/morgen, 31.12.1999/01.01.2000, 500/501 Zeichen, CRLF |
 | `dates.ts` | `todayInZurich`, `addDays`, `formatEntryDate` | Mitternacht, Sommer-/Winterzeit, Monats- und Jahreswechsel |
 | `streak.ts` | `calculateStreak` | keine Einträge, nur heute, nur gestern, nur vorgestern, Lücke, mehrere am selben Tag, unsortiert, Jahreswechsel, Zukunft ignoriert |
 | `daily-goal.ts` | `minutesOn`, `remainingMinutes` | keine Einträge, mehrere, genau 15, darüber (nie negativ) |

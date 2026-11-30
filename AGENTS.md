@@ -13,7 +13,7 @@ Stack: SvelteKit 3 mit Svelte 5 (Runes), TypeScript, MongoDB, Git/GitHub, Deploy
 | `npm run dev` | `vite dev` |
 | `npm run build` | `vite build` |
 | `npm run check` | `svelte-kit sync && svelte-check --tsconfig ./tsconfig.json` |
-| `npm run test` | `vitest run --passWithNoTests` |
+| `npm run test` | `vitest run` |
 
 ## Deployment
 
