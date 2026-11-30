@@ -3,6 +3,7 @@
 	--color-background: #ffffff;
 	--color-text: #1a1a1a;
 	--color-surface: #e6e6e6;
+	--color-accent: #f59b31;
 	--color-accent-soft: #e3b598;
 	--radius: 0.75rem;
 	--page-width: 30rem;
@@ -22,4 +23,20 @@
 
 body {
 	margin: 0;
+}
+
+/* Shared by links and buttons that trigger the main action of a page. */
+.button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 2.75rem;
+	padding: 0.5rem 1rem;
+	color: var(--color-text);
+	font: inherit;
+	font-weight: 600;
+	text-decoration: none;
+	background: var(--color-accent);
+	border: 0;
+	border-radius: var(--radius);
 }

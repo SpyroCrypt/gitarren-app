@@ -464,3 +464,49 @@ Claude Code hatte zwei Änderungen am freigegebenen Plan empfohlen, die ich übe
 **Meine Prüfung / Korrekturen:**
 
 **Was gut / nicht gut funktioniert hat:**
+
+---
+
+## Eintrag 8 – Arbeitspaket 4: Tagebuch-Liste
+
+**Datum:** 30.11.2026
+
+**Mein Prompt (wörtlich):**
+
+~~~text
+die rechte wurden angepasst und im netlify sieht man die seite wie es angepasst wurde. paket 4 anfangen mit testeintraege anlegen und wieder entfernen
+~~~
+
+**Modus:** direkt ausgeführt (kein Plan-Modus), nach dem freigegebenen Plan aus Eintrag 3
+
+**Was Claude Code gemacht hat:** Liste der Tagebuch-Einträge aus MongoDB (neueste zuerst), Leerzustand und einheitliche Behandlung von Datenbankfehlern (Fehlerseite 503, Log ohne Teile des Connection Strings) umgesetzt. `/tagebuch/neu` ist ein Platzhalter, damit die Links nicht ins Leere führen; «Bearbeiten» an den Einträgen folgt mit Paket 6.
+
+- Neu: `src/lib/journal.ts`, `src/lib/server/journal.ts`, `src/lib/components/EmptyState.svelte`, `src/lib/components/JournalEntryCard.svelte`, `src/routes/tagebuch/+page.server.ts`, `src/routes/tagebuch/neu/+page.svelte`
+- Geändert: `src/lib/server/db.ts`, `src/routes/tagebuch/+page.svelte`, `src/app.css`, `docs/ki-einsatz.md`
+
+**Befund:** Bei der Kontrolle vor dem Start hatte der Datenbankbenutzer `readWrite` auf der Datenbank `GitarrenLernen`, der Connection String zeigt aber auf `gitarren-app`. Der Zugriff wird deshalb abgelehnt. Claude Code hat keine Testeinträge angelegt, auch nicht in `GitarrenLernen`, sondern mit einem lokalen Ersatzserver geprüft und nachgefragt.
+
+**Wie das Ergebnis geprüft wurde:**
+
+- `npm run check`: 0 Fehler, 0 Warnungen; `npm run test`: 128 Tests erfolgreich (keine neuen, da DB-Zugriff und Oberfläche); `npm run build`: erfolgreich
+- Edge (headless) mit lokalem Ersatzserver, der das MongoDB-Protokoll spricht: Sortierung (auch mehrere am selben Tag), Format, Vorjahr, leere, mehrzeilige und lange Notiz, HTML in der Notiz wird nicht ausgeführt, Leerzustand, Links, keine Scrollleiste bei 360 px, letzter Eintrag nicht verdeckt
+- Fehlerfälle: Zugriff verweigert (Ersatzserver und echtes Atlas), Verbindungsabbruch, nicht erreichbar; jeweils Fehlerseite 503 ohne interne Angaben, danach wieder normal
+- Screenshots (Liste, Leerzustand) von Claude Code angesehen
+- Nicht geprüft: Lesen echter Einträge aus Atlas, Deployment auf Netlify
+
+**Was ich selbst prüfen soll:**
+
+- Rechte in Atlas oder Datenbankname im Connection String (`.env` und Netlify) angleichen
+- Liste mit dem Mockup vergleichen, Text des Leerzustands
+
+**Nachtrag, mein Folgeprompt (wörtlich):**
+
+~~~text
+Neuer DB-User ist in .env und Netlify eingetragen, bitte Verbindung nochmals prüfen
+~~~
+
+Geprüft: Verbindung erfolgreich, Datenbank `gitarren-app`, Rechte `readWrite` nur auf `gitarren-app`. Danach vier Testeinträge in `journalEntries` angelegt: Leerzustand, Liste und Sortierung stimmen mit Atlas, im Dev-Server (Edge) und in der gebauten Netlify-Function. Die Testeinträge wurden anhand ihrer IDs gelöscht, `journalEntries` ist wieder leer. Eine vorhandene leere Collection «tagebuch eintraege» wird von der App nicht verwendet und blieb unberührt.
+
+**Meine Prüfung / Korrekturen:**
+
+**Was gut / nicht gut funktioniert hat:**

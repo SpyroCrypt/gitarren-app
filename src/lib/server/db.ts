@@ -1,4 +1,5 @@
-import { MongoClient, type Db, type MongoClientOptions } from 'mongodb';
+import { MongoClient, MongoError, type Db, type MongoClientOptions } from 'mongodb';
+import { error as httpError } from '@sveltejs/kit';
 import { MONGODB_URI } from '$app/env/private';
 
 const options = {
@@ -8,13 +9,13 @@ const options = {
 } satisfies Partial<MongoClientOptions>;
 
 /**
- * Thrown when no connection can be established. Driver errors can contain parts of the
- * connection string (e.g. the host), so only the error type is kept.
+ * Thrown when the database cannot be reached or rejects an operation. Driver errors can contain
+ * parts of the connection string (e.g. the host), so only the error type is kept.
  */
-export class DatabaseConnectionError extends Error {
-	constructor(reason: string) {
-		super(`Could not connect to MongoDB (${reason})`);
-		this.name = 'DatabaseConnectionError';
+export class DatabaseError extends Error {
+	constructor(message: string, cause: unknown) {
+		super(`${message} (${cause instanceof Error ? cause.name : 'unknown error'})`);
+		this.name = 'DatabaseError';
 	}
 }
 
@@ -27,7 +28,7 @@ async function connect(): Promise<MongoClient> {
 		return await client.connect();
 	} catch (error) {
 		await client?.close().catch(() => {});
-		throw new DatabaseConnectionError(error instanceof Error ? error.name : 'unknown error');
+		throw new DatabaseError('Could not connect to MongoDB', error);
 	}
 }
 
@@ -36,7 +37,7 @@ async function connect(): Promise<MongoClient> {
 let clientPromise: Promise<MongoClient> | undefined;
 
 /** Returns the database named in MONGODB_URI. */
-export async function getDb(): Promise<Db> {
+async function getDb(): Promise<Db> {
 	const pending = (clientPromise ??= connect());
 	try {
 		return (await pending).db();
@@ -44,5 +45,27 @@ export async function getDb(): Promise<Db> {
 		// Do not keep a failed connection, so that the next request can try again.
 		if (clientPromise === pending) clientPromise = undefined;
 		throw error;
+	}
+}
+
+/** Runs a database operation. Rejects with a `DatabaseError` if the database fails. */
+export async function withDb<T>(operation: (db: Db) => Promise<T>): Promise<T> {
+	const db = await getDb();
+	try {
+		return await operation(db);
+	} catch (error) {
+		if (error instanceof MongoError) throw new DatabaseError('MongoDB operation failed', error);
+		throw error;
+	}
+}
+
+/** For `load` functions: shows the error page with status 503 if the database fails. */
+export async function orServiceUnavailable<T>(result: Promise<T>): Promise<T> {
+	try {
+		return await result;
+	} catch (error) {
+		if (!(error instanceof DatabaseError)) throw error;
+		console.error(error.message);
+		httpError(503, 'Service Unavailable');
 	}
 }
