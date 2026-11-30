@@ -30,6 +30,32 @@ Stack: SvelteKit 3 mit Svelte 5 (Runes), TypeScript, MongoDB, Git/GitHub, Deploy
 - `docs/screenshots/` – Screenshots für die Doku
 - `docs/evaluation/` – Testmaterial und Auswertung
 
+## Routen
+
+Details, Komponenten, Validierung und Arbeitspakete: `docs/planung.md`
+
+| URL | Seite | Actions |
+|---|---|---|
+| `/` | Heute | – |
+| `/lernpfad` | Lernpfad | – |
+| `/lernpfad/[slug]` | Lektion | `complete`, `reopen` |
+| `/akkorde` | Akkorde mit Suche | – |
+| `/akkorde/[slug]` | Akkord-Detail | – |
+| `/tagebuch` | Tagebuch | – |
+| `/tagebuch/neu` | Neuer Eintrag | `save` |
+| `/tagebuch/[id]/bearbeiten` | Eintrag bearbeiten | `save`, `delete` |
+
+## Datenmodell
+
+MongoDB-Collections (der Datenbankname steht in `MONGODB_URI`):
+
+- `journalEntries`: `date` (string `YYYY-MM-DD`), `durationMinutes`, `note`, `createdAt`, `updatedAt`
+- `lessons`: `slug`, `order`, `level`, `title`, `durationMinutes`, `instructions[]`, `chordSlugs[]`
+- `chords`: `slug`, `symbol`, `name`, `searchTerms[]`, `frets[6]` (`null` = x, `0` = leer), `fingers[6]`, `tip`, `order`
+- `lessonProgress`: `lessonSlug`, `completedAt` (ein Dokument pro erledigter Lektion)
+
+Streak, Minuten heute, Fortschritt und Checkliste werden berechnet, nicht gespeichert. «Heute» gilt in der Zeitzone Europe/Zurich.
+
 ## Konventionen
 
 **SvelteKit 3 (nicht SvelteKit 2)**

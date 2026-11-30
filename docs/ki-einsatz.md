@@ -185,3 +185,84 @@ Beilage zum Prompt: Moodle-Tutorial «Deployment auf Netlify» (PDF)
 **Meine Prüfung / Korrekturen:**
 
 **Was gut / nicht gut funktioniert hat:**
+
+---
+
+## Eintrag 3 – Umsetzung planen
+
+**Datum:** 30.11.2026
+
+**Mein Prompt (wörtlich):**
+
+~~~text
+Wir planen jetzt die Umsetzung des Prototyps. Im Anhang ist der Screenshot meines Figma-Mockups. Bitte ändere noch nichts, sondern erstelle einen Plan. Stell Rückfragen, wo etwas unklar ist.
+
+## Mockup (7 Screens, Navigation unten: Heute, Lernpfad, Akkorde, Tagebuch)
+- Heute: Begrüssung, Streak («5 Tage in Folge»), «Heute noch 15 Min. üben», Liste «Heutige Übung», Button «Übung starten»
+- Lernpfad: Fortschritt («Level 1–3 von 8 erledigt» + Balken), Liste von 8 Lektionen (erledigt / aktuell / offen)
+- Lektion: Titel, Lektionsnummer, Dauer, Video-Platzhalter, Anleitungstext, Button «Als erledigt markieren», Zurück
+- Akkorde: Suchfeld, Raster mit Akkorden (C, G, A, D, Am, E, Dm, Em, F)
+- Akkord-Detail: Name (z.B. A-minor), Griffdiagramm (Saiten, Bünde, Fingernummern, x/o für gedämpft/leer), Legende, Tipp
+- Tagebuch: Button «+ Neuer Eintrag», Liste der Einträge (Datum, Dauer, Notiz), neueste zuerst
+- Neuer Eintrag: Datum, Dauer (Minuten), Notiz, Button «Speichern», Zurück
+
+## Workflows
+- Hauptworkflow «Übungstagebuch führen» (muss End-to-End funktionieren): Tagebuch-Übersicht (Daten aus MongoDB) → Neuer Eintrag erfassen → Validierung → Speichern → zurück zur Liste mit Erfolgsmeldung → Eintrag bearbeiten (gleiches Formular wiederverwenden) → Eintrag löschen (mit Bestätigung). Bearbeiten/Löschen fehlt im Mockup und muss ergänzt werden.
+- Zweiter Workflow «Lektion abschliessen»: Lernpfad → Lektion → «Als erledigt markieren» → Fortschritt im Lernpfad aktualisiert (persistent in MongoDB).
+- Unterstützend: Akkorde nachschlagen (Suche/Filter, Detailseite) und Heute-Dashboard (Streak und heutige Minuten werden aus den Tagebuch-Einträgen berechnet).
+
+## Rahmen
+- Ein-Personen-Prototyp ohne Login (keine Benutzerverwaltung; Rollen wären eine spätere Erweiterung).
+- Mobile-first, Layout und Bezeichnungen nah am Mockup.
+- Inhalte (Lektionen, Akkorde) sind eigene Texte, gespeichert in MongoDB und über ein Seed-Skript befüllt. Keine geschützten Songtexte (Regel in AGENTS.md). Video bleibt ein Platzhalter.
+- Akkord-Diagramme selbst als Svelte-Komponente (z.B. SVG) zeichnen, keine fremden Bilder.
+
+## Was der Plan enthalten soll
+1. Routen / Informationsarchitektur: alle Seiten mit URL und wie man dorthin gelangt (inkl. Bearbeiten-Route und Lösch-Action).
+2. Datenmodell: MongoDB-Collections mit Feldern und Typen (z.B. lessons, chords, journalEntries, Lernfortschritt). Begründe, wo der Lernfortschritt gespeichert wird.
+3. Komponentenstruktur: wiederverwendbare Komponenten (z.B. BottomNav, PageHeader mit Zurück, ProgressBar, ChordDiagram, JournalForm, Erfolgs-/Fehlermeldung, EmptyState) und wo sie verwendet werden.
+4. Validierungsregeln für das Tagebuch-Formular (z.B. Datum Pflicht und nicht in der Zukunft, Dauer ganze Zahl 1–300, Notiz max. 500 Zeichen) und wie Fehler angezeigt werden.
+5. Vorschlag, wie «Heutige Übung» auf der Heute-Seite sinnvoll vereinfacht werden kann (z.B. nächste offene Lektion + Tagesziel 15 Min.) – als Rückfrage an mich.
+6. Arbeitspakete in sinnvoller Reihenfolge: zuerst DB-Anbindung + Hauptworkflow, dann zweiter Workflow, dann Akkorde/Heute, dann Validierung/Feedback, UI-Feinschliff zuletzt. Jedes Paket so klein, dass es ein Commit bzw. ein GitHub Issue ist, mit 2–4 prüfbaren Akzeptanzkriterien.
+7. Welche Funktionen mit Vitest getestet werden (reine Logik in #lib, z.B. Validierung, Streak-Berechnung, Fortschritt in Prozent – inkl. Randfälle wie leere Liste).
+
+Wenn ich den Plan freigebe: Speichere ihn als docs/planung.md, ergänze AGENTS.md um Routen und Datenmodell (kurz), und trag den Eintrag ins KI-Protokoll ein. Noch keinen Code für die Features schreiben.
+~~~
+
+Beilage zum Prompt: Screenshot des Figma-Mockups (7 Screens)
+
+**Modus:** Plan-Modus, Plan von mir ohne Änderungen freigegeben
+
+**Rückfragen von Claude Code und meine Antworten:**
+
+| Rückfrage | Antwort |
+|---|---|
+| Wie soll «Heutige Übung» funktionieren? (automatisch / automatisch plus Akkord / manuell abhakbar) | Automatische Checkliste (von Claude Code empfohlen) |
+| Welche Unstimmigkeiten im Mockup korrigieren? (Titel Lektion 4, Legende und Tipp bei Am, «A-Moll», Fortschrittstext) | Alle vier |
+| Offene Lektionen frei zugänglich, «erledigt» rückgängig? | Frei und rückgängig (von Claude Code empfohlen) |
+| PDF nennt 8 Seiten, Screenshot zeigt 7: fehlt ein Screen? | Nein, 7 stimmen (von Claude Code empfohlen) |
+
+**Was Claude Code gemacht hat:** Vor dem Plan das Mockup, die Modul-Anforderungen, Übung 11 und meine Vorarbeiten (Projektidee, Skizzieren, UI) gelesen und dabei die oben genannten Unstimmigkeiten gefunden. Nach der Freigabe den Plan unverändert als `docs/planung.md` gespeichert und AGENTS.md um «Routen» und «Datenmodell» ergänzt. Kein Feature-Code, keine Installation.
+
+- Neu: `docs/planung.md`
+- Geändert: `AGENTS.md`, `docs/ki-einsatz.md`
+
+**Nachtrag:** Nach der Freigabe habe ich die Annahmen geprüft. Streak-Regel, freiwillige Notiz und «Hänschen klein» habe ich bestätigt, die Begrüssung «Hallo Lena!» durch ein neutrales «Hallo!» ersetzen lassen. `docs/planung.md` wurde entsprechend angepasst.
+
+**Wie das Ergebnis geprüft wurde:**
+
+- Technische Annahmen im Quellcode von SvelteKit 3.4.1 nachgeschlagen: `MONGODB_URI` wird auch beim Build geprüft, Redirects über `use:enhance` laden die Daten neu, benannte und Default-Actions lassen sich nicht mischen
+- Node 24 führt TypeScript direkt aus; Datumsbestimmung für Europe/Zurich um Mitternacht kurz ausgeführt
+- `npm run check`: 0 Fehler, 0 Warnungen
+- `npm run test`: erfolgreich beendet, es gibt noch keine Tests
+- Nicht geprüft: Verhalten im Browser, MongoDB-Verbindung und Seed-Aufruf (noch nicht umgesetzt)
+
+**Was ich selbst prüfen soll:**
+
+- `docs/planung.md` durchlesen, vor allem «Annahmen» (Streak-Regel, Name «Lena», Notiz freiwillig, «Hänschen klein»), denn diese hat Claude Code festgelegt
+- Reihenfolge und Grösse der 21 Arbeitspakete; Issues auf GitHub anlegen
+- Vorbereitung für Paket 1: Atlas-Cluster, `.env`, `MONGODB_URI` in Netlify vor dem Push
+
+**Meine Prüfung / Korrekturen:**
+
+**Was gut / nicht gut funktioniert hat:**
