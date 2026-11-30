@@ -128,5 +128,60 @@ Beim Nachprüfen für die AGENTS.md kamen nach Schritt 0 weitere Punkte dazu: De
 - Moodle-Anforderungen: Passt der Technologie-Stack in Kap. 3.4.2?
 
 **Meine Prüfung / Korrekturen:**
+- AGENTS.md wurde von mir durchgelesen und alles stimmt. Korrektur: Deployemnt ergänzt
+- README wird auf GitHub angezeigt
+- Claude Code: Opus 5.5
+
+**Was gut / nicht gut funktioniert hat:**
+
+---
+
+## Eintrag 2 – Netlify-Deployment konfigurieren
+
+**Datum:** 30.11.2026
+
+**Mein Prompt (wörtlich):**
+
+~~~text
+Ich will die App jetzt nach dem Moodle-Tutorial «Deployment auf Netlify» deployen. Das Tutorial geht von vite.config.js aus, wir haben vite.config.ts (TypeScript). Bitte prüfe und korrigiere, falls nötig:
+
+1. vite.config.ts: adapter-netlify muss so konfiguriert sein wie im Tutorial:
+   adapter({ edge: false, split: false, publish: 'build' })
+2. .gitignore muss diese Einträge enthalten: node_modules, .output, .vercel, .netlify, /.svelte-kit, /build
+3. In tsconfig.json zeigt VS Code bei "extends": "$app/tsconfig" einen Fehler (1 Problem). Finde heraus, ob das ein echter Fehler ist oder nur der TypeScript-Server von VS Code neu gestartet bzw. "svelte-kit sync" ausgeführt werden muss.
+4. Führe npm run build lokal aus und melde, ob der Build durchläuft und der Ordner build erzeugt wird.
+5. Ergänze in AGENTS.md unter «Befehle» bzw. «Deployment»: Deployment auf Netlify, automatisch bei Push auf main; Umgebungsvariable MONGODB_URI muss in Netlify gesetzt werden.
+
+Zeig mir danach die Änderungen und schlag eine Commit-Message vor (z.B. "chore: configure netlify deployment"). Erst committen und pushen, wenn ich zustimme. KI-Protokoll wie gewohnt ergänzen.
+~~~
+
+Beilage zum Prompt: Moodle-Tutorial «Deployment auf Netlify» (PDF)
+
+**Modus:** direkt ausgeführt (kein Plan-Modus)
+
+**Was Claude Code gemacht hat:** Die Adapter-Optionen aus dem Tutorial in `vite.config.ts` eingetragen und in AGENTS.md den Abschnitt «Deployment» ergänzt. Den Fehler in `tsconfig.json` untersucht und den fehlenden Ordner mit `svelte-kit sync` neu erzeugt; `tsconfig.json` selbst blieb unverändert. `.gitignore` enthielt bereits alle sechs verlangten Einträge.
+
+- Geändert: `vite.config.ts`, `AGENTS.md`, `docs/ki-einsatz.md`
+
+**Ursache des tsconfig-Fehlers:** Der Fehler war echt. `$app/tsconfig` verweist auf den generierten Ordner `node_modules/$app`, und dieser fehlte. Laut npm-Log lief um 16:58 `npm i -D @sveltejs/adapter-netlify` (Befehl aus dem Tutorial). In einer Kopie des Projekts nachgestellt: `npm i -D <paket>` entfernt den Ordner, `npm i`, `npm ci`, `npm run build` und `svelte-kit sync` erzeugen ihn neu.
+
+**Wie das Ergebnis geprüft wurde:**
+
+- `tsc --showConfig`: vor `svelte-kit sync` Fehler TS6053, danach erfolgreich; `tsc --noEmit` ohne Fehler
+- Anzeige in VS Code: meldete den Fehler nach dem Sync weiterhin, der TypeScript-Server muss neu gestartet werden
+- `npm run check`: 0 Fehler, 0 Warnungen
+- `npm run test`: erfolgreich beendet, es gibt noch keine Tests
+- `npm run build`: erfolgreich, Ordner `build` (13 Dateien) und `.netlify/v1` mit einer Function erzeugt, beide von Git ignoriert
+- Adapter-Optionen in den Typdefinitionen der installierten Version 7.1.0 nachgeschlagen
+- Nicht geprüft: Deployment auf Netlify, Darstellung im Browser
+
+**Was ich selbst prüfen soll:**
+
+- In VS Code «TypeScript: Restart TS Server» ausführen und prüfen, ob der Fehler in `tsconfig.json` weg ist
+- Deployment auf Netlify gemäss Tutorial einrichten; Variable heisst `MONGODB_URI`, nicht `DB_URI` wie im Tutorial
+- Node-Version in Netlify: SvelteKit verlangt mindestens 22.17
+- Deployte App im Browser öffnen
+
+**Meine Prüfung / Korrekturen:**
 
 **Was gut / nicht gut funktioniert hat:**

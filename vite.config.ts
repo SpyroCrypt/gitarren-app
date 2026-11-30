@@ -11,7 +11,11 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 
-			adapter: adapter()
+			adapter: adapter({
+				edge: false,
+				split: false,
+				publish: 'build'
+			})
 		})
 	]
 });

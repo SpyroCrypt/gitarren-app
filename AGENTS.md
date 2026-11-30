@@ -15,6 +15,11 @@ Stack: SvelteKit 3 mit Svelte 5 (Runes), TypeScript, MongoDB, Git/GitHub, Deploy
 | `npm run check` | `svelte-kit sync && svelte-check --tsconfig ./tsconfig.json` |
 | `npm run test` | `vitest run --passWithNoTests` |
 
+## Deployment
+
+- Netlify, automatisch bei jedem Push auf `main` (Build `npm run build`, Publish-Verzeichnis `build`)
+- Die Umgebungsvariable `MONGODB_URI` muss in Netlify gesetzt werden
+
 ## Projektstruktur
 
 - `src/routes` – Seiten
